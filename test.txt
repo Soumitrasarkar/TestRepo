@@ -1,0 +1,242 @@
+            paramField = new ParameterField();
+            paramField.Name = "BillNo";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = BillNo;
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            #region isPrint Parameter Pass
+            DataTable dtPrint = new DataTable();
+            int PrintNo = 0;
+            int PrintVal = 0;
+
+            if (wsType == "WHCentre")
+            {
+                SB.Remove(0, SB.Length);
+                SB.Append("Select ISNULL(IsPrint,0) AS IsPrint FROM tblPayment WHERE BillNo ='" + BillNo + "' And CenterId=" + NSWID + " ");
+                dtPrint.Clear();
+                dtPrint = _dr.GetDataTableByCommand(SB.ToString(), Conn);
+                PrintNo = Convert.ToInt32(dtPrint.Rows[0]["IsPrint"]);
+                if (PrintNo >= 3)
+                {
+                    PrintVal = 1;
+                    CheckMainCopyCntr("tblPayment", BillNo, Conn, PrintNo, Convert.ToInt32(NSWID));
+                }
+                else
+                {
+                    PrintVal = 0;
+                    CheckMainCopyCntr("tblPayment", BillNo, Conn, PrintNo, Convert.ToInt32(NSWID));
+                }
+            }
+            else
+            {
+                SB.Remove(0, SB.Length);
+                if (center == "SPD" || center == "Ayaat Warehouse" || center == "Kagospukur Warehouse" || center == "SPD_TR" || center == "SPD_2" || center == "SPD-Khilkhet" || center == "SPD_OEM")
+                    SB.Append("Select ISNULL(IsPrint,0) AS IsPrint FROM tblPayment WHERE BillNo ='" + BillNo + "'");
+                else
+                    SB.Append("Select ISNULL(IsPrint,0) AS IsPrint FROM SparePayments WHERE BillNo ='" + BillNo + "'");
+
+                dtPrint.Clear();
+                dtPrint = _dr.GetDataTableByCommand(SB.ToString(), Conn);
+                PrintNo = Convert.ToInt32(dtPrint.Rows[0]["IsPrint"]);
+                if (PrintNo >= 3)
+                {
+                    if (center == "SPD" || center == "Ayaat Warehouse" || center == "Kagospukur Warehouse" || center == "SPD_TR" || center == "SPD_2" || center == "SPD-Khilkhet" || center == "SPD_OEM")
+                    {
+                        PrintVal = 1;
+                        CheckMainCopy("tblPayment", BillNo, Conn, PrintNo);
+                    }
+                    else
+                    {
+                        PrintVal = 1;
+                    }
+                }
+                else
+                {
+                    if (center == "SPD" || center == "Ayaat Warehouse" || center == "Kagospukur Warehouse" || center == "SPD_TR" || center == "SPD_2" || center == "SPD-Khilkhet" || center == "SPD_OEM")
+                    {
+                        PrintVal = 0;
+                        CheckMainCopy("tblPayment", BillNo, Conn, PrintNo);
+                    }
+                    else
+                    {
+                        PrintVal = 0;
+                    }
+                }
+            }
+            paramField = new ParameterField();
+            paramField.Name = "IsPrint";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = PrintVal;
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+            #endregion
+
+
+            paramField = new ParameterField();
+            paramField.Name = "CompanyName";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            if (center == "SPD_2")
+            {
+                paramDiscreteValue.Value = "Nitol Motors Limited";
+            }
+            else
+            {
+                _dtCompanyInfo = GetCompanyInfo.GetCompanyInformation(Conn);
+                paramDiscreteValue.Value = _dtCompanyInfo.Rows[0]["CompanyName"].ToString();
+            }
+
+
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "CompanyAddress";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            if (center == "SPD_2" || wsType == "WHCentre")
+            { paramDiscreteValue.Value = "173 Tongi Industrial Area, Gazipur"; }
+            else
+            { paramDiscreteValue.Value = _dtCompanyInfo.Rows[0]["CompanyAddress"].ToString(); }
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+
+            paramField = new ParameterField();
+            paramField.Name = "BINNO";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            //paramDiscreteValue.Value = Utility.GetComanyPhone();
+            paramDiscreteValue.Value = "002458377-0101";
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "CustVatRegNo";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = CustVatRegNo;
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            //paramField = new ParameterField();
+            //paramField.Name = "CentralAddress";
+            //paramDiscreteValue = new ParameterDiscreteValue();
+            //paramDiscreteValue.Value = "71, Mohakhali, C/A, PS: Banani, Dhaka-1212, Bangladesh";
+            //paramField.CurrentValues.Add(paramDiscreteValue);
+            //paramFields.Add(paramField);
+
+            //paramField = new ParameterField();
+            //paramField.Name = "SalesUnit";
+            //paramDiscreteValue = new ParameterDiscreteValue();                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
+            //paramDiscreteValue.Value = "Nitol Motors Ltd-" + center;
+            //paramField.C                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   urrentValues.Add(paramDiscreteValue);
+            //paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "CustVehicaleRegNo";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = "";
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            VATLiabilityCenter VATLiabilityCenter = new VATLiabilityCenter();
+            DataTable tblVATLiabilityCenter = new DataTable();
+            tblVATLiabilityCenter.Clear();
+
+            tblVATLiabilityCenter = VATLiabilityCenter.GetVATLiabilityServiceCenterByWSID(WSID, "0");
+
+
+            paramFields.Add(paramField);
+            paramField = new ParameterField();
+            paramField.Name = "ResponsiblePerson_Name";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = tblVATLiabilityCenter.Rows[0]["ResponsiblePersonName"].ToString();
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+
+            paramField = new ParameterField();
+            paramField.Name = "ResponsiblePerson_Desg";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = tblVATLiabilityCenter.Rows[0]["Designation"].ToString();
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "CentralAddress";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = tblVATLiabilityCenter.Rows[0]["CompanyAddress"].ToString();
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "ResponsiblePerson_ID";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = tblVATLiabilityCenter.Rows[0]["ResponsiblePersonID"].ToString();
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            string strSQL = "";
+            string strBusinessUnitNameWithID = "";
+            strSQL = " SELECT  TOP (1) ChallanNo, BusinessUnitNameWithID FROM  tblVAT_Sales WHERE    (ChallanNo = N'" + dtsource.Rows[0]["ChallanNo"].ToString() + "')";
+            DataTable _dtBusinessUnitNameWithID = _dr.GetDataTableByCommand(strSQL);
+            if (_dtBusinessUnitNameWithID.Rows.Count > 0)
+            {
+                strBusinessUnitNameWithID = _dtBusinessUnitNameWithID.Rows[0]["BusinessUnitNameWithID"].ToString();
+            }
+
+            paramFields.Add(paramField);
+            paramField = new ParameterField();
+            paramField.Name = "SalesUnit";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            //paramDiscreteValue.Value = tblVATLiabilityCenter.Rows[0]["BusinessUnitNameWithID"].ToString();
+            paramDiscreteValue.Value = strBusinessUnitNameWithID;
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "VehicleNo";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            if (VehicleType != "")
+            {
+                if (CourierName != "")
+                {
+                    paramDiscreteValue.Value = VehicleType + " - " + VehicleNo + " - " + CourierName;
+                }
+                else
+                {
+                    paramDiscreteValue.Value = VehicleType + " - " + VehicleNo;
+                }
+            }
+            else
+            {
+                paramDiscreteValue.Value = "";
+            }
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "DestinationAddrss";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = DestinationAddrss;
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "Note";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = "";
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "Note2";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = "";
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
+
+            paramField = new ParameterField();
+            paramField.Name = "RefNo";
+            paramDiscreteValue = new ParameterDiscreteValue();
+            paramDiscreteValue.Value = "";
+            paramField.CurrentValues.Add(paramDiscreteValue);
+            paramFields.Add(paramField);
